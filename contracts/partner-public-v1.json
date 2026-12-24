@@ -855,11 +855,260 @@
         }
       }
     },
+    "/v1/wallets/{walletId}/bulk-orders": {
+      "post": {
+        "operationId": "createPartnerBulkOrder",
+        "summary": "Create an order of several cards",
+        "description": "Buys several different cards on ONE invoice, all or nothing: every card is sold, or nothing is sold, charged or reserved. Everything else is POST /v1/wallets/{walletId}/orders: the same scope, headers, signature, idempotency, recovery and refusal codes, and one request counts once against the rate limits. The spending limit counts the full expectedTotal. An Idempotency-Key is shared with /orders: a key already used there is refused here with idempotency_conflict, and the other way round. The same lines sent in another order are the same order. The response that FIRST reports the order completed carries one credential per card in soldCards, each naming its own card; a later replay carries the invoice id and the lines without credentials, and the invoice reveal returns every card on the invoice. The request body is at most 8,192 bytes; a larger body is refused with validation_failed before the order is admitted.",
+        "tags": [
+          "orders"
+        ],
+        "x-anis-route": {
+          "routeId": "partner.bulk-orders.create",
+          "signsResponse": true,
+          "kind": "machine",
+          "requestKind": "orderMutation",
+          "requiredScope": "orders:create",
+          "walletBound": true,
+          "requiresNonce": true,
+          "requiresIdempotencyKey": true,
+          "requiresContentDigest": true,
+          "noStoreResponse": true
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WalletId"
+          },
+          {
+            "$ref": "#/components/parameters/SignatureInput"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/AnisDate"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBulkOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Either of two answers to an exact repeat of the key. (1) The completion of an order whose first response was lost, reconciled from the owner: the FIRST report of that completion, so it carries the credentials the sale released and NO Idempotency-Replayed. (2) A replay of a key whose completion was first reported by such a 200: Idempotency-Replayed true, the operation id, state, invoice id and the order summary (external reference, lines and total) only, and none of the credentials. A client tells them apart by the credentials, never by the status.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Content-Digest": {
+                "$ref": "#/components/headers/ContentDigest"
+              },
+              "Signature-Input": {
+                "$ref": "#/components/headers/SignatureInput"
+              },
+              "Signature": {
+                "$ref": "#/components/headers/Signature"
+              },
+              "Idempotency-Replayed": {
+                "description": "Present and true only on a replay: an answer rebuilt from the operation record for a key whose outcome was already reported. Never present on the reconciled completion that carries the credentials. Covered by the response signature.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New completed order, carrying the credentials the sale released. A replay of a key whose completion was first reported by this 201 is also a 201, with Idempotency-Replayed true, the same Location, the operation id, state, invoice id and the order summary (external reference, lines and total) only, and none of the credentials.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Content-Digest": {
+                "$ref": "#/components/headers/ContentDigest"
+              },
+              "Signature-Input": {
+                "$ref": "#/components/headers/SignatureInput"
+              },
+              "Signature": {
+                "$ref": "#/components/headers/Signature"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Idempotency-Replayed": {
+                "description": "Present and true only on a replay of a key first completed with 201; never on the first completion. Covered by the response signature.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Admitted but not yet terminal: the owner outcome is still running or unknown. Wait for Retry-After, then repeat the identical POST with the same Idempotency-Key. GET /v1/orders/{operationId} reports the state but never moves the order.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Content-Digest": {
+                "$ref": "#/components/headers/ContentDigest"
+              },
+              "Signature-Input": {
+                "$ref": "#/components/headers/SignatureInput"
+              },
+              "Signature": {
+                "$ref": "#/components/headers/Signature"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "description": "allowed_debt_consent_required: covering the purchase needs the account's allowed debt and the request did not consent to it (useAllowedDebt false). Nothing was charged; submit a new order with useAllowedDebt true only if debt is intended.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Content-Digest": {
+                "$ref": "#/components/headers/ContentDigest"
+              },
+              "Signature-Input": {
+                "$ref": "#/components/headers/SignatureInput"
+              },
+              "Signature": {
+                "$ref": "#/components/headers/Signature"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "idempotency_conflict for a changed application, target or semantic intent under the same key; replay_detected for a reused nonce; insufficient_balance when balance plus allowed debt cannot cover the order. price_changed, quantity_unavailable and card_unavailable refuse the whole order and nothing is bought; extensions.lines then names every line known to have caused it, each with its own code. extensions.lines is absent when the refusal is about the whole order. A repeat of the key answers the same refusal with the same lines.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Content-Digest": {
+                "$ref": "#/components/headers/ContentDigest"
+              },
+              "Signature-Input": {
+                "$ref": "#/components/headers/SignatureInput"
+              },
+              "Signature": {
+                "$ref": "#/components/headers/Signature"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableRequestModel"
+          },
+          "429": {
+            "description": "rate_limited: too many requests; Retry-After is present when the reset is known. daily_limit_exceeded: the owner's daily allowance is exhausted; no Retry-After is available, and the refusal is not retryable as the same order. spending_limit_exceeded: the order was not placed because it would take the application's spending above its ceiling for the current period; nothing was charged, the refusal is final for this order, and Retry-After is the number of seconds until the period ends — submit a new order with a new Idempotency-Key after it.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Content-Digest": {
+                "$ref": "#/components/headers/ContentDigest"
+              },
+              "Signature-Input": {
+                "$ref": "#/components/headers/SignatureInput"
+              },
+              "Signature": {
+                "$ref": "#/components/headers/Signature"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/v1/orders/{operationId}": {
       "get": {
         "operationId": "getPartnerOrder",
         "summary": "Order operation status",
-        "description": "Reports the state of an order operation this Application owns. Requires orders:read, or orders:create, which also permits reading the Application's own operations. It dispatches nothing and never carries credentials; an operation owned by another Application is indistinguishable from an absent one.",
+        "description": "Reports the state of an order operation this Application owns. Requires orders:read, or orders:create, which also permits reading the Application's own operations. It dispatches nothing and never carries credentials; an operation owned by another Application is indistinguishable from an absent one. It reads orders of one card and orders of several cards alike.",
         "tags": [
           "orders"
         ],
@@ -5762,12 +6011,30 @@
           },
           "extensions": {
             "type": "object",
-            "description": "The one structured extension a problem may carry: fields, on a validation_failed answer to a direct recharge whose recipient the owner refused. It maps each submitted recipient key (or request field name) to the owner's safe rule message. Absent on every other problem.",
+            "description": "The structured extensions a problem may carry. fields, on a validation_failed answer to a direct recharge whose recipient the owner refused: it maps each submitted recipient key (or request field name) to the owner's safe rule message. lines, on a bulk order refused because of particular cards: every line known to have caused the refusal, each with its own public code. Absent on every other problem.",
             "properties": {
               "fields": {
                 "type": "object",
                 "additionalProperties": {
                   "type": "string"
+                }
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "cardId",
+                    "code"
+                  ],
+                  "properties": {
+                    "cardId": {
+                      "$ref": "#/components/schemas/Uuid"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -6115,9 +6382,64 @@
           }
         }
       },
+      "CreateBulkOrderRequest": {
+        "type": "object",
+        "description": "Closed DTO. Unknown members are rejected. One currency everywhere, and expectedTotal must equal the sum of quantity times expectedUnitPrice over the lines, computed without floating point. Every line's price is checked against its card's current price, as well as the total.",
+        "additionalProperties": false,
+        "required": [
+          "lines",
+          "expectedTotal"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Each cardId appears once. All quantities together are at most 100.",
+            "items": {
+              "$ref": "#/components/schemas/BulkOrderLineRequest"
+            }
+          },
+          "expectedTotal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "externalReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "useAllowedDebt": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "BulkOrderLineRequest": {
+        "type": "object",
+        "description": "Closed DTO: one card of a bulk order. Unknown members are rejected.",
+        "additionalProperties": false,
+        "required": [
+          "cardId",
+          "quantity",
+          "expectedUnitPrice"
+        ],
+        "properties": {
+          "cardId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "expectedUnitPrice": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
       "Order": {
         "type": "object",
-        "description": "A Partner order. operationId and status are on every answer. Every answer that Runtime holds the order intent for - the fresh 201, the reconciled 200, the withheld answers, a replay, GET /v1/orders/{operationId} and the 202 - also carries externalReference (when the order sent one), cardId and quantity from that intent. total is on every answer whose status is completed: Cards' total on the first answer, the expected total of the intent on a replay or a read (an exact price match makes it the charged total), and absent while the order is processing or failed. walletId, completedAt and soldCards belong to the first answer that reports completion; a replay or a read never carries soldCards. failureCode is on GET /v1/orders/{operationId} only, when status is failed. codesWithheld is true only on the first answer to a paid order whose credentials Cards withheld; it is never false and is absent on a replay or a read.",
+        "description": "A Partner order. operationId and status are on every answer. Every answer that Runtime holds the order intent for - the fresh 201, the reconciled 200, the withheld answers, a replay, GET /v1/orders/{operationId} and the 202 - also carries externalReference (when the order sent one), cardId and quantity from that intent, or lines for a bulk order. total is on every answer whose status is completed: Cards' total on the first answer, the expected total of the intent on a replay or a read (an exact price match makes it the charged total), and absent while the order is processing or failed. walletId, completedAt and soldCards belong to the first answer that reports completion; a replay or a read never carries soldCards. failureCode is on GET /v1/orders/{operationId} only, when status is failed. codesWithheld is true only on the first answer to a paid order whose credentials Cards withheld; it is never false and is absent on a replay or a read.",
         "required": [
           "operationId",
           "status"
@@ -6148,11 +6470,18 @@
                 "$ref": "#/components/schemas/Uuid"
               }
             ],
-            "description": "The ordered card. Present on every answer."
+            "description": "The ordered card. Present on every answer to an order of one card; a bulk order has lines instead."
           },
           "quantity": {
             "type": "integer",
-            "description": "The ordered quantity. Present on every answer."
+            "description": "The ordered quantity. Present on every answer to an order of one card; a bulk order has lines instead."
+          },
+          "lines": {
+            "type": "array",
+            "description": "The cards of a bulk order. Present on every answer to one, absent on every other order.",
+            "items": {
+              "$ref": "#/components/schemas/OrderLine"
+            }
           },
           "total": {
             "allOf": [
@@ -6184,6 +6513,30 @@
           "completedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "OrderLine": {
+        "type": "object",
+        "description": "One card of a bulk order, as its answers state it.",
+        "required": [
+          "cardId",
+          "quantity"
+        ],
+        "properties": {
+          "cardId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "total": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "What was charged for this line. Present when the order's status is completed, absent otherwise."
           }
         }
       },

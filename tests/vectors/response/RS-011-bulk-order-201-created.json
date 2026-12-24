@@ -1,0 +1,71 @@
+{
+  "id": "RS-011-bulk-order-201-created",
+  "title": "Bulk order created, 201, one invoice with several lines",
+  "description": "Several cards bought in one order. The order names its lines instead of one card, there is one invoice, and every sold card names its card in card.id, which matches one line.",
+  "route": "POST /v1/wallets/{walletId}/bulk-orders",
+  "profile": "anis-response-v2",
+  "verifyAt": 1789804805,
+  "request": {
+    "signatureInput": "sig1=(\u0022@method\u0022 \u0022@authority\u0022 \u0022@path\u0022 \u0022@query\u0022 \u0022content-digest\u0022 \u0022nonce\u0022 \u0022idempotency-key\u0022 \u0022x-anis-date\u0022);created=1789804800;expires=1789804860;keyid=\u00223f2a9c14-8d6e-4b21-9f07-5c8ab2d61e43\u0022;alg=\u0022ecdsa-p256-sha256\u0022;nonce=\u0022b2F1dGgtbm9uY2UtMDAx\u0022",
+    "signature": "sig1=:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0\u002BPw==:"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "01J9R2K8T4V6XQ0M3B7C5D9E1F",
+      "Content-Digest": "sha-256=:J7YJMUdurERKtVuv4VqFvKl29E9HRa1obFbdjc3XCiA=:",
+      "Location": "/v1/orders/9b2e4f17-3c6a-4d58-b0e1-7a5c8d2f6b34",
+      "Cache-Control": "no-store",
+      "Signature-Input": "sig1=(\u0022@status\u0022 \u0022content-digest\u0022 \u0022x-request-id\u0022 \u0022signature-input\u0022;req \u0022signature\u0022;req \u0022location\u0022 \u0022cache-control\u0022);created=1789804800;keyid=\u0022partner-response-signing/v1-active\u0022;alg=\u0022ecdsa-p256-sha256\u0022;tag=\u0022anis-response-v2\u0022",
+      "Signature": "sig1=:grndy4qKNeQy92DnTOcLAmQLAE8RF7kiBhE1zlUujxHD5uqI0sUQ/xPhYMqGSMzkSa63mUiya4JJWSTs3DSEsw==:"
+    },
+    "bodyBase64": "eyJvcGVyYXRpb25JZCI6IjliMmU0ZjE3LTNjNmEtNGQ1OC1iMGUxLTdhNWM4ZDJmNmIzNCIsInN0YXR1cyI6ImNvbXBsZXRlZCIsImludm9pY2VJZCI6ImMxYTdlMmQ5LTViNjQtNGYxOC05ZTAzLTJkN2E2YzRiOGY1MSIsIndhbGxldElkIjoiMmYxYzhhOTQtNmQzNy00ZTUyLWI4YTEtMGM5ZTVkM2Y3YjI2IiwibGluZXMiOlt7ImNhcmRJZCI6IjhkNGIxZTczLTlhMjUtNGM2MC04ZjM3LTZiMmU5ZDVhMWM0OCIsInF1YW50aXR5IjoyLCJ0b3RhbCI6eyJhbW91bnQiOiIyMS4wMDAiLCJjdXJyZW5jeSI6IkxZRCJ9fSx7ImNhcmRJZCI6IjVlN2MyYTkxLTRmMzgtNGQwNi05YjFhLThjM2Q2ZTBmMmI1NyIsInF1YW50aXR5IjoxLCJ0b3RhbCI6eyJhbW91bnQiOiIyMi4wMDAiLCJjdXJyZW5jeSI6IkxZRCJ9fV0sInRvdGFsIjp7ImFtb3VudCI6IjQzLjAwMCIsImN1cnJlbmN5IjoiTFlEIn0sInNvbGRDYXJkcyI6W3sic29sZENhcmRJZCI6IjRhNmMyZTgxLTdiMzktNGQxNS1hMmY4LTNlN2I5YzFkNTA0NiIsInNlcmlhbE51bWJlciI6IlNOLTAwMDEiLCJ2b3VjaGVyIjoiMTIzNC01Njc4LTkwMTIiLCJyZXZlYWxlZEF0IjoiMjAyNi0wOS0xOVQwODowMDowMFoiLCJpbnZvaWNlSWQiOiJjMWE3ZTJkOS01YjY0LTRmMTgtOWUwMy0yZDdhNmM0YjhmNTEiLCJjYXJkIjp7ImlkIjoiOGQ0YjFlNzMtOWEyNS00YzYwLThmMzctNmIyZTlkNWExYzQ4In0sInB1cmNoYXNlZEF0IjoiMjAyNi0wOS0xOVQwODowMDowMFoifSx7InNvbGRDYXJkSWQiOiI2ZTlhM2Y1Mi0xYzQ4LTRiMjctOWQ2MC01ZjJhOGM3ZTNiMTkiLCJzZXJpYWxOdW1iZXIiOiJTTi0wMDAyIiwidm91Y2hlciI6IjIzNDUtNjc4OS0wMTIzIiwicmV2ZWFsZWRBdCI6IjIwMjYtMDktMTlUMDg6MDA6MDBaIiwiaW52b2ljZUlkIjoiYzFhN2UyZDktNWI2NC00ZjE4LTllMDMtMmQ3YTZjNGI4ZjUxIiwiY2FyZCI6eyJpZCI6IjhkNGIxZTczLTlhMjUtNGM2MC04ZjM3LTZiMmU5ZDVhMWM0OCJ9LCJwdXJjaGFzZWRBdCI6IjIwMjYtMDktMTlUMDg6MDA6MDBaIn0seyJzb2xkQ2FyZElkIjoiN2QxYjRjNjMtMmU1OS00YTM4LThjNzEtNmEzZjliMGQyYzg0Iiwic2VyaWFsTnVtYmVyIjoiU04tMDAwMyIsInZvdWNoZXIiOiIzNDU2LTc4OTAtMTIzNCIsInJldmVhbGVkQXQiOiIyMDI2LTA5LTE5VDA4OjAwOjAwWiIsImludm9pY2VJZCI6ImMxYTdlMmQ5LTViNjQtNGYxOC05ZTAzLTJkN2E2YzRiOGY1MSIsImNhcmQiOnsiaWQiOiI1ZTdjMmE5MS00ZjM4LTRkMDYtOWIxYS04YzNkNmUwZjJiNTcifSwicHVyY2hhc2VkQXQiOiIyMDI2LTA5LTE5VDA4OjAwOjAwWiJ9XSwiY29tcGxldGVkQXQiOiIyMDI2LTA5LTE5VDA4OjAwOjAwWiIsImV4dGVybmFsUmVmZXJlbmNlIjoiREVNTy0wMDAwMDEifQ==",
+    "bodyUtf8": "{\u0022operationId\u0022:\u00229b2e4f17-3c6a-4d58-b0e1-7a5c8d2f6b34\u0022,\u0022status\u0022:\u0022completed\u0022,\u0022invoiceId\u0022:\u0022c1a7e2d9-5b64-4f18-9e03-2d7a6c4b8f51\u0022,\u0022walletId\u0022:\u00222f1c8a94-6d37-4e52-b8a1-0c9e5d3f7b26\u0022,\u0022lines\u0022:[{\u0022cardId\u0022:\u00228d4b1e73-9a25-4c60-8f37-6b2e9d5a1c48\u0022,\u0022quantity\u0022:2,\u0022total\u0022:{\u0022amount\u0022:\u002221.000\u0022,\u0022currency\u0022:\u0022LYD\u0022}},{\u0022cardId\u0022:\u00225e7c2a91-4f38-4d06-9b1a-8c3d6e0f2b57\u0022,\u0022quantity\u0022:1,\u0022total\u0022:{\u0022amount\u0022:\u002222.000\u0022,\u0022currency\u0022:\u0022LYD\u0022}}],\u0022total\u0022:{\u0022amount\u0022:\u002243.000\u0022,\u0022currency\u0022:\u0022LYD\u0022},\u0022soldCards\u0022:[{\u0022soldCardId\u0022:\u00224a6c2e81-7b39-4d15-a2f8-3e7b9c1d5046\u0022,\u0022serialNumber\u0022:\u0022SN-0001\u0022,\u0022voucher\u0022:\u00221234-5678-9012\u0022,\u0022revealedAt\u0022:\u00222026-09-19T08:00:00Z\u0022,\u0022invoiceId\u0022:\u0022c1a7e2d9-5b64-4f18-9e03-2d7a6c4b8f51\u0022,\u0022card\u0022:{\u0022id\u0022:\u00228d4b1e73-9a25-4c60-8f37-6b2e9d5a1c48\u0022},\u0022purchasedAt\u0022:\u00222026-09-19T08:00:00Z\u0022},{\u0022soldCardId\u0022:\u00226e9a3f52-1c48-4b27-9d60-5f2a8c7e3b19\u0022,\u0022serialNumber\u0022:\u0022SN-0002\u0022,\u0022voucher\u0022:\u00222345-6789-0123\u0022,\u0022revealedAt\u0022:\u00222026-09-19T08:00:00Z\u0022,\u0022invoiceId\u0022:\u0022c1a7e2d9-5b64-4f18-9e03-2d7a6c4b8f51\u0022,\u0022card\u0022:{\u0022id\u0022:\u00228d4b1e73-9a25-4c60-8f37-6b2e9d5a1c48\u0022},\u0022purchasedAt\u0022:\u00222026-09-19T08:00:00Z\u0022},{\u0022soldCardId\u0022:\u00227d1b4c63-2e59-4a38-8c71-6a3f9b0d2c84\u0022,\u0022serialNumber\u0022:\u0022SN-0003\u0022,\u0022voucher\u0022:\u00223456-7890-1234\u0022,\u0022revealedAt\u0022:\u00222026-09-19T08:00:00Z\u0022,\u0022invoiceId\u0022:\u0022c1a7e2d9-5b64-4f18-9e03-2d7a6c4b8f51\u0022,\u0022card\u0022:{\u0022id\u0022:\u00225e7c2a91-4f38-4d06-9b1a-8c3d6e0f2b57\u0022},\u0022purchasedAt\u0022:\u00222026-09-19T08:00:00Z\u0022}],\u0022completedAt\u0022:\u00222026-09-19T08:00:00Z\u0022,\u0022externalReference\u0022:\u0022DEMO-000001\u0022}"
+  },
+  "signingKeys": {
+    "keys": [
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "bmeAJqm9Bwq1qpRxN64CnOYN2WaslFCCduE1M2bhRQU",
+        "y": "V7rgefFMX7Vfs5UQf8NmOil4j6HmkLgyjgLQnPWVeFI",
+        "kid": "partner-response-signing/v1-active",
+        "use": "sig",
+        "alg": "ES256",
+        "status": "active",
+        "notBefore": "2026-09-19T07:58:20+00:00"
+      },
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "er2q-OPbI_D9z00KYCnHWyBy1_9G9dR-DXk10tC4w4M",
+        "y": "wCl8upDZi1PmxfC8xKhsmVidCdIpaa_DAiPu1gFYPmc",
+        "kid": "partner-response-signing/v2-next",
+        "use": "sig",
+        "alg": "ES256",
+        "status": "next",
+        "notBefore": "2026-09-19T07:58:20+00:00"
+      },
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "KpEKtjMs9wdka1QzBBzIbukX71gl2N36yrYufvktAEU",
+        "y": "cYho-fi98X3voIEv7lkMH3KjJMyFF3hbzc4_3IQd9GM",
+        "kid": "partner-response-signing/v0-retiring",
+        "use": "sig",
+        "alg": "ES256",
+        "status": "retired",
+        "notBefore": "2026-09-19T07:58:20+00:00",
+        "retiredAt": "2026-09-19T08:00:10+00:00"
+      }
+    ],
+    "revoked": []
+  },
+  "expected": {
+    "outcome": "accept",
+    "reason": null,
+    "rationale": "Every covered component is present with the value the base names, the digest matches the body, and the signature verifies under the active published key."
+  },
+  "signatureBaseForDebugging": "\u0022@status\u0022: 201\n\u0022content-digest\u0022: sha-256=:J7YJMUdurERKtVuv4VqFvKl29E9HRa1obFbdjc3XCiA=:\n\u0022x-request-id\u0022: 01J9R2K8T4V6XQ0M3B7C5D9E1F\n\u0022signature-input\u0022;req: sig1=(\u0022@method\u0022 \u0022@authority\u0022 \u0022@path\u0022 \u0022@query\u0022 \u0022content-digest\u0022 \u0022nonce\u0022 \u0022idempotency-key\u0022 \u0022x-anis-date\u0022);created=1789804800;expires=1789804860;keyid=\u00223f2a9c14-8d6e-4b21-9f07-5c8ab2d61e43\u0022;alg=\u0022ecdsa-p256-sha256\u0022;nonce=\u0022b2F1dGgtbm9uY2UtMDAx\u0022\n\u0022signature\u0022;req: sig1=:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0\u002BPw==:\n\u0022location\u0022: /v1/orders/9b2e4f17-3c6a-4d58-b0e1-7a5c8d2f6b34\n\u0022cache-control\u0022: no-store\n\u0022@signature-params\u0022: (\u0022@status\u0022 \u0022content-digest\u0022 \u0022x-request-id\u0022 \u0022signature-input\u0022;req \u0022signature\u0022;req \u0022location\u0022 \u0022cache-control\u0022);created=1789804800;keyid=\u0022partner-response-signing/v1-active\u0022;alg=\u0022ecdsa-p256-sha256\u0022;tag=\u0022anis-response-v2\u0022"
+}

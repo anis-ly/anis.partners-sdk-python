@@ -56,6 +56,7 @@ SIGNED_ROUTES = {
     ("POST", "/v1/application/suspend"),
     ("POST", "/v1/keys/{keyId}/revoke"),
     ("POST", "/v1/wallets/{walletId}/orders"),
+    ("POST", "/v1/wallets/{walletId}/bulk-orders"),
     ("GET", "/v1/orders/{operationId}"),
     ("POST", "/v1/wallets/{walletId}/owned-cards/{soldCardId}/reveal"),
     ("POST", "/v1/wallets/{walletId}/invoices/{invoiceId}/owned-cards/reveal"),

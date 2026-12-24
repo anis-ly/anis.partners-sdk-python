@@ -50,6 +50,7 @@ PARTNER_ROUTES: tuple[PartnerRoute, ...] = (
         signs_response=False,
     ),
     PartnerRoute("POST", "/v1/wallets/{walletId}/orders", SignatureProfile.ORDER_MUTATION, signs_response=True),
+    PartnerRoute("POST", "/v1/wallets/{walletId}/bulk-orders", SignatureProfile.ORDER_MUTATION, signs_response=True),
     PartnerRoute("GET", "/v1/orders/{operationId}", SignatureProfile.SAFE_READ, signs_response=True),
     PartnerRoute("GET", "/v1/wallets/{walletId}/owned-cards", SignatureProfile.SAFE_READ, signs_response=False),
     PartnerRoute(

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import timedelta
 from enum import StrEnum
+from uuid import UUID
 
 from anis_partners._internal.http_headers import has_true_value
 from anis_partners.errors._codes import RETRYABLE_CODES, ErrorCode, parse_error_code
@@ -46,6 +48,15 @@ def outcome_of(code: ErrorCode) -> OrderRefusalOutcome:
     return OrderRefusalOutcome.NOT_PLACED
 
 
+@dataclass(frozen=True, slots=True)
+class RefusedOrderLine:
+    """One card that caused the refusal of a bulk order; lines can be refused for different reasons."""
+
+    card_id: UUID
+    code: ErrorCode
+    raw_code: str
+
+
 class AnisApiError(AnisPartnersError):
     """Carry machine-readable refusal data because titles and details are localized presentation."""
 
@@ -84,6 +95,27 @@ class AnisApiError(AnisPartnersError):
     def order_outcome(self) -> OrderRefusalOutcome:
         """Treat recorded refusals as closed and use the code for fresh refusals."""
         return OrderRefusalOutcome.NOT_PLACED if self.is_replayed else outcome_of(self.code)
+
+    @property
+    def refused_lines(self) -> tuple[RefusedOrderLine, ...]:
+        """Name the cards that caused the refusal of a bulk order.
+
+        Empty when the refusal is about the whole order and on other calls. A line that cannot be read is left out:
+        the refusal itself stands either way.
+        """
+        extensions = self.problem.extensions
+        lines = extensions.get("lines") if isinstance(extensions, Mapping) else None
+        refused = []
+        for line in lines if isinstance(lines, (list, tuple)) else ():
+            card_id = line.get("cardId") if isinstance(line, Mapping) else None
+            code = line.get("code") if isinstance(line, Mapping) else None
+            if not isinstance(card_id, str) or not isinstance(code, str):
+                continue
+            try:
+                refused.append(RefusedOrderLine(UUID(card_id), parse_error_code(code), code))
+            except ValueError:
+                continue
+        return tuple(refused)
 
 
 class MalformedResponseError(AnisPartnersError):
