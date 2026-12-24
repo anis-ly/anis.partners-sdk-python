@@ -34,6 +34,8 @@ DECISIONS: dict[str, tuple[type[AnisApiError], OrderRefusalOutcome]] = {
     "direct_recharge_product_unavailable": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
     "amount_out_of_range": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
     "direct_recharge_not_suspended": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
+    "refund_request_pending": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
+    "refund_not_allowed": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
     "webhook_endpoint_invalid": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
     "webhook_endpoint_unverified": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),
     "key_not_revocable": (AnisApiError, OrderRefusalOutcome.NOT_PLACED),

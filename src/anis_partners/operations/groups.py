@@ -60,6 +60,12 @@ from anis_partners.models.meter_charges import (
     MeterChargeSummary,
     MeterPackage,
 )
+from anis_partners.models.operator_exchanges import (
+    OperatorExchange,
+    OperatorExchangesQuery,
+    OperatorRefundAccepted,
+    RequestOperatorRefundRequest,
+)
 from anis_partners.models.product_results import (
     DirectRechargeNotPlaced,
     DirectRechargeOutcomeUnknown,
@@ -100,6 +106,7 @@ from anis_partners.signing.errors import RequestSigningError
 from anis_partners.verification.errors import UnverifiableResponseError
 
 T = TypeVar("T")
+E = TypeVar("E", OperatorExchange, OperatorRefundAccepted)
 
 
 def _id(value: UUID | str, argument_name: str) -> UUID:
@@ -154,6 +161,13 @@ def _next_cursor(cursor: str | None, seen: set[str]) -> str | None:
         raise MalformedResponseError("Anis returned a repeated cursor while paging.")
     seen.add(cursor)
     return cursor
+
+
+def _same_exchange(value: E, exchange_id: UUID) -> E:
+    """Refuse an answer that names another exchange than the one asked for."""
+    if value.exchange_id != exchange_id:
+        raise MalformedResponseError("The Anis answer names another exchange than the one asked for.")
+    return value
 
 
 def _reason(reason: str) -> dict[str, str]:
@@ -1073,6 +1087,65 @@ class SyncDirectRechargeProductOperations:
         return (self._transport.send(_spec(self._transport.core, "GET", route, path), DirectRechargeQuote.from_json))[0]
 
 
+class SyncOperatorExchangeOperations:
+    """For a company that operates a transfer for Anis: every exchange on it, and refund requests."""
+
+    def __init__(self, transport: SyncTransport) -> None:
+        self._transport = transport
+
+    def get_operator_exchanges_page(self, query: OperatorExchangesQuery | None = None) -> Page[OperatorExchange]:
+        """Read one page; without a window it covers the last 7 days."""
+        route = "/v1/operator/exchanges"
+        path = _query_path(route, query.to_json() if query is not None else {})
+        page, _, _ = self._transport.send(
+            _spec(self._transport.core, "GET", route, path), _page_reader(OperatorExchange.from_json)
+        )
+        return page
+
+    def get_operator_exchanges(self, query: OperatorExchangesQuery | None = None) -> Iterator[OperatorExchange]:
+        """Follow every cursor with the same filters, refusing a repeated continuation."""
+        current = query or OperatorExchangesQuery()
+        seen: set[str] = {current.cursor} if current.cursor is not None else set()
+        while True:
+            page = self.get_operator_exchanges_page(current)
+            yield from page.items
+            cursor = _next_cursor(page.next_cursor, seen)
+            if cursor is None:
+                return
+            current = replace(current, cursor=cursor)
+
+    def get(self, exchange_id: UUID | str) -> OperatorExchange:
+        """Read one exchange with the decisions on the refunds this application asked for."""
+        exchange = _id(exchange_id, "exchange_id")
+        route = "/v1/operator/exchanges/{exchangeId}"
+        read, _, _ = self._transport.send(
+            _spec(self._transport.core, "GET", route, f"/v1/operator/exchanges/{exchange}"),
+            OperatorExchange.from_json,
+        )
+        return _same_exchange(read, exchange)
+
+    def request_refund(
+        self, exchange_id: UUID | str, idempotency_key: UUID | str, request: RequestOperatorRefundRequest
+    ) -> OperatorRefundAccepted:
+        """Ask Anis to refund an exchange, once.
+
+        The answer means the request waits for a decision, not that money moved. After a timeout, a connection
+        failure, ``request_timeout`` or ``dependency_unavailable``, call it again with the same key and the same
+        request: it answers the same request id.
+        """
+        exchange, key = _id(exchange_id, "exchange_id"), _id(idempotency_key, "idempotency_key")
+        if request is None:
+            raise TypeError("request cannot be None.")
+        route = "/v1/operator/exchanges/{exchangeId}/refund-requests"
+        path = f"/v1/operator/exchanges/{exchange}/refund-requests"
+        accepted, response, _ = self._transport.send(
+            _spec(self._transport.core, "POST", route, path, request, key), OperatorRefundAccepted.from_json
+        )
+        if response.status_code != 202:
+            raise MalformedResponseError("A refund request must be answered with 202.")
+        return _same_exchange(accepted, exchange)
+
+
 class SyncWebhookEndpointOperations:
     """Manage the admitted application endpoint without a product scope or purchase recovery."""
 
@@ -1423,6 +1496,68 @@ class AsyncDirectRechargeProductOperations:
         return (
             await self._transport.send(_spec(self._transport.core, "GET", route, path), DirectRechargeQuote.from_json)
         )[0]
+
+
+class AsyncOperatorExchangeOperations:
+    """For a company that operates a transfer for Anis: every exchange on it, and refund requests."""
+
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._transport = transport
+
+    async def get_operator_exchanges_page(self, query: OperatorExchangesQuery | None = None) -> Page[OperatorExchange]:
+        """Read one page; without a window it covers the last 7 days."""
+        route = "/v1/operator/exchanges"
+        path = _query_path(route, query.to_json() if query is not None else {})
+        page, _, _ = await self._transport.send(
+            _spec(self._transport.core, "GET", route, path), _page_reader(OperatorExchange.from_json)
+        )
+        return page
+
+    async def get_operator_exchanges(
+        self, query: OperatorExchangesQuery | None = None
+    ) -> AsyncIterator[OperatorExchange]:
+        """Follow every cursor with the same filters, refusing a repeated continuation."""
+        current = query or OperatorExchangesQuery()
+        seen: set[str] = {current.cursor} if current.cursor is not None else set()
+        while True:
+            page = await self.get_operator_exchanges_page(current)
+            for item in page.items:
+                yield item
+            cursor = _next_cursor(page.next_cursor, seen)
+            if cursor is None:
+                return
+            current = replace(current, cursor=cursor)
+
+    async def get(self, exchange_id: UUID | str) -> OperatorExchange:
+        """Read one exchange with the decisions on the refunds this application asked for."""
+        exchange = _id(exchange_id, "exchange_id")
+        route = "/v1/operator/exchanges/{exchangeId}"
+        read, _, _ = await self._transport.send(
+            _spec(self._transport.core, "GET", route, f"/v1/operator/exchanges/{exchange}"),
+            OperatorExchange.from_json,
+        )
+        return _same_exchange(read, exchange)
+
+    async def request_refund(
+        self, exchange_id: UUID | str, idempotency_key: UUID | str, request: RequestOperatorRefundRequest
+    ) -> OperatorRefundAccepted:
+        """Ask Anis to refund an exchange, once.
+
+        The answer means the request waits for a decision, not that money moved. After a timeout, a connection
+        failure, ``request_timeout`` or ``dependency_unavailable``, call it again with the same key and the same
+        request: it answers the same request id.
+        """
+        exchange, key = _id(exchange_id, "exchange_id"), _id(idempotency_key, "idempotency_key")
+        if request is None:
+            raise TypeError("request cannot be None.")
+        route = "/v1/operator/exchanges/{exchangeId}/refund-requests"
+        path = f"/v1/operator/exchanges/{exchange}/refund-requests"
+        accepted, response, _ = await self._transport.send(
+            _spec(self._transport.core, "POST", route, path, request, key), OperatorRefundAccepted.from_json
+        )
+        if response.status_code != 202:
+            raise MalformedResponseError("A refund request must be answered with 202.")
+        return _same_exchange(accepted, exchange)
 
 
 class AsyncWebhookEndpointOperations:
