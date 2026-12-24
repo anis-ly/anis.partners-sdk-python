@@ -244,6 +244,27 @@ def test_shared_fixture_bytes_match_the_source_hashes() -> None:
         assert hashlib.sha256((FIXTURES / local).read_bytes()).hexdigest() == digest
 
 
+def test_direct_recharge_reads_the_optional_owner_members_only_when_stated() -> None:
+    wire = fixture("circle-payment-failed")
+    stated = {"contactPhone": "+218910000000", "referenceNumber": "REF-1", "paymentFailureReason": "رصيد غير كاف"}
+    read = DirectRecharge.from_json({**wire, **stated})
+    assert (read.contact_phone, read.reference_number, read.payment_failure_reason) == tuple(stated.values())
+    assert read.to_json() == {**wire, **stated}
+    assert "+218910000000" not in repr(read)
+    silent = DirectRecharge.from_json(wire)
+    assert silent.contact_phone is silent.reference_number is silent.payment_failure_reason is None
+
+
+@pytest.mark.parametrize("required", [True, False, None])
+def test_recipient_field_keeps_whether_a_value_is_required(required: bool | None) -> None:
+    data = {"key": "WhatsappNumber", "kind": "text", "for": "sender", "order": 4, "validation": "^.{9,13}$"}
+    if required is not None:
+        data["isRequired"] = required
+    read = DirectRechargeRecipientField.from_json(data)
+    assert read.is_required is required
+    assert read.to_json() == data
+
+
 def test_empty_pages_preserve_the_terminal_null_cursor() -> None:
     assert sdk.Page().to_json() == {"items": [], "nextCursor": None}
 

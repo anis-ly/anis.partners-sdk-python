@@ -8096,7 +8096,7 @@
       },
       "DirectRechargeRecipientField": {
         "type": "object",
-        "description": "One value the caller must supply for the recipient. A list field takes its values from the product's locations.",
+        "description": "One value of the recipient form. isRequired says whether a create must carry it; an optional one may be left out or sent empty. A list field takes its values from the product's locations.",
         "required": [
           "key",
           "kind",
@@ -8130,10 +8130,14 @@
           },
           "validation": {
             "type": "string",
-            "description": "A regular expression the value must match."
+            "description": "A regular expression a value must match. An optional field may still be empty."
           },
           "validationMessage": {
             "$ref": "#/components/schemas/LocalizedText"
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "Whether a create must carry a value for this field. When it is absent, treat a field that has a validation as required."
           }
         }
       },
@@ -8597,12 +8601,24 @@
           },
           "partialRefund": {
             "$ref": "#/components/schemas/DirectRechargePartialRefund"
+          },
+          "contactPhone": {
+            "type": "string",
+            "description": "The phone Anis may call about this order: the one the create named, or the partner's own."
+          },
+          "referenceNumber": {
+            "type": "string",
+            "description": "The provider's reference of the transfer, once Anis has recorded it."
+          },
+          "paymentFailureReason": {
+            "type": "string",
+            "description": "Why the wallet payment failed, for a person to read. Only on paymentFailed; reason never carries it."
           }
         }
       },
       "DirectRechargeSummary": {
         "type": "object",
-        "description": "One row of the list: the original payout and total as recorded. No recipient, note, price, commission, rate, proof or reason.",
+        "description": "One row of the list: the original payout, price, commission, rate and total as recorded. No recipient, contact phone, proof or reason.",
         "required": [
           "operationId",
           "status",
@@ -8645,6 +8661,18 @@
           },
           "hasPartialRefund": {
             "type": "boolean"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "commission": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "exchangeRate": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
           }
         }
       },
