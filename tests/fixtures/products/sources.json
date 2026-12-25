@@ -10,6 +10,6 @@
   "webhooks-fixtures/meter-failed-pending/public-read.json": "eb0c6c9b69fbb7409259e5878c3e4b17016f1d0ded236001bb33cdf9532da17b",
   "webhooks-fixtures/meter-failed-refunded/public-read.json": "c254445a89a344c228b6cdb0d39e5c308b0c511a27af257f7a9b0e99f6fda6d8",
   "webhooks-fixtures/meter-succeeded/public-read.json": "ce96c2fb37760cdc20e9859fc42c1c117ffd7cdf3a2eb07b7e5ded6e69b8f89f",
-  "list-fixtures/direct-recharges.json": "cc0d5de920ffd0de199a97e1b15c2da40881ee7b5d954d1469b5dcda5c84c2d3",
+  "list-fixtures/direct-recharges.json": "27a5c07704373f0828b1e941e62c339847fe846930a9be5fea923dcc3dd4bdf7",
   "list-fixtures/meter-charges.json": "f3c66f08c1fb3a0b41e7a614887faba6a31caf41ad59625953e0d73caebd4fc0"
 }

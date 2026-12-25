@@ -143,6 +143,9 @@ class DirectRechargeRecipientField:
     validation_message: LocalizedText | None = dataclass_field(default=None, repr=False)
     raw_kind: str | None = dataclass_field(default=None, repr=False)
     raw_for_: str | None = dataclass_field(default=None, repr=False)
+    # Whether a create must carry a value; an optional field may be left out or sent empty.
+    # None when the server does not say: then treat a field that has a validation as required.
+    is_required: bool | None = None
 
     @classmethod
     def from_json(cls, data: object) -> "DirectRechargeRecipientField":
@@ -161,6 +164,7 @@ class DirectRechargeRecipientField:
             else None,
             text(field(value, "kind")),
             text(field(value, "for")),
+            boolean(field(value, "isRequired")) if field(value, "isRequired") is not None else None,
         )
 
     def to_json(self) -> dict[str, object]:

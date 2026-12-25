@@ -214,6 +214,10 @@ class DirectRecharge:
     reason: str | None = dataclass_field(default=None, repr=False)
     partial_refund: DirectRechargePartialRefund | None = None
     raw_status: str | None = dataclass_field(default=None, repr=False)
+    # The phone Anis may call about this order. Personal data.
+    contact_phone: str | None = dataclass_field(default=None, repr=False)
+    reference_number: str | None = dataclass_field(default=None, repr=False)
+    payment_failure_reason: str | None = dataclass_field(default=None, repr=False)
 
     @classmethod
     def from_json(cls, data: object) -> "DirectRecharge":
@@ -261,6 +265,9 @@ class DirectRecharge:
             if field(value, "partialRefund") is not None
             else None,
             text(field(value, "status")),
+            text(field(value, "contactPhone")),
+            text(field(value, "referenceNumber")),
+            text(field(value, "paymentFailureReason")),
         )
 
     def to_json(self) -> dict[str, object]:
@@ -284,6 +291,10 @@ class DirectRechargeSummary:
     external_reference: str | None = dataclass_field(default=None, repr=False)
     completed_at: datetime | None = None
     raw_status: str | None = dataclass_field(default=None, repr=False)
+    price: Money | None = None
+    commission: Money | None = None
+    exchange_rate: str | None = None
+    note: str | None = dataclass_field(default=None, repr=False)
 
     @classmethod
     def from_json(cls, data: object) -> "DirectRechargeSummary":
@@ -314,6 +325,10 @@ class DirectRechargeSummary:
             text(field(value, "externalReference")),
             timestamp(field(value, "completedAt")),
             text(field(value, "status")),
+            Money.from_json(field(value, "price")) if field(value, "price") is not None else None,
+            Money.from_json(field(value, "commission")) if field(value, "commission") is not None else None,
+            text(field(value, "exchangeRate")),
+            text(field(value, "note")),
         )
 
     def to_json(self) -> dict[str, object]:

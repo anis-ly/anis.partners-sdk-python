@@ -55,8 +55,8 @@ def test_sdk_route_table_matches_published_surface_in_both_directions() -> None:
     sdk = {(route.method, route.template) for route in PARTNER_ROUTES}
     assert set(published) - sdk == _STAGING_TEST_ONLY_ROUTES
     assert sdk - set(published) == set()
-    assert len(published) == 43
-    assert len(PARTNER_ROUTES) == 40
+    assert len(published) == 46
+    assert len(PARTNER_ROUTES) == 43
 
 
 def test_each_route_has_the_profile_assigned_by_the_contract() -> None:
@@ -70,30 +70,32 @@ def test_each_route_has_the_profile_assigned_by_the_contract() -> None:
 
 
 def test_product_routes_match_the_published_route_ids_scopes_and_wallet_binding() -> None:
-    """Pin the 17 added routes to the gateway's stable id, scope, wallet binding and answer signing."""
+    """Pin the 20 added routes to the gateway's stable id, scope, wallet binding and answer signing."""
     published = _published()
     added = [route for route in PARTNER_ROUTES if route.route_id is not None]
-    assert len(added) == 17
+    assert len(added) == 20
     for route in added:
         info = published[(route.method, route.template)]
         assert info["routeId"] == route.route_id
         assert info.get("requiredScope") == route.scope
         assert info.get("walletBound") is route.wallet_bound
-    assert sum(route.signs_response for route in added) == 8
+    assert sum(route.signs_response for route in added) == 11
     assert {route.scope for route in added} == {
         None,
         "meter_charges:create",
         "meter_charges:read",
         "direct_recharges:create",
         "direct_recharges:read",
+        "operator_exchanges:read",
+        "operator_refunds:create",
     }
 
 
 def test_published_surface_counts_pin_the_full_gateway_catalogue() -> None:
     """Count the whole contract so a route added or removed upstream is noticed."""
     published = _published()
-    assert len(published) == 43
-    assert sum(info.get("signsResponse") is True for info in published.values()) == 22
+    assert len(published) == 46
+    assert sum(info.get("signsResponse") is True for info in published.values()) == 25
     assert sum(info.get("signsResponse") is False for info in published.values()) == 21
 
 
@@ -113,7 +115,7 @@ def test_every_public_error_code_in_the_catalogue_is_known_to_the_sdk() -> None:
 
 def test_known_error_codes_count_unique_public_codes() -> None:
     """Count unique public codes, not representation rows: purchase_not_allowed has two statuses."""
-    assert len({member.value for member in ErrorCode if member is not ErrorCode.UNKNOWN}) == 48
+    assert len({member.value for member in ErrorCode if member is not ErrorCode.UNKNOWN}) == 50
 
 
 def test_key_submission_answer_model_has_exactly_the_published_members() -> None:

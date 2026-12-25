@@ -42,6 +42,8 @@ class ErrorCode(StrEnum):
     PURCHASE_NOT_ALLOWED = "purchase_not_allowed"
     QUANTITY_UNAVAILABLE = "quantity_unavailable"
     RATE_LIMITED = "rate_limited"
+    REFUND_NOT_ALLOWED = "refund_not_allowed"
+    REFUND_REQUEST_PENDING = "refund_request_pending"
     REPLAY_DETECTED = "replay_detected"
     REQUEST_TIMEOUT = "request_timeout"
     RESOURCE_NOT_FOUND = "resource_not_found"
@@ -93,6 +95,8 @@ HTTP_STATUS: dict[ErrorCode, int] = {
     ErrorCode.PURCHASE_NOT_ALLOWED: 409,
     ErrorCode.QUANTITY_UNAVAILABLE: 409,
     ErrorCode.RATE_LIMITED: 429,
+    ErrorCode.REFUND_NOT_ALLOWED: 409,
+    ErrorCode.REFUND_REQUEST_PENDING: 409,
     ErrorCode.REPLAY_DETECTED: 409,
     ErrorCode.REQUEST_TIMEOUT: 504,
     ErrorCode.RESOURCE_NOT_FOUND: 404,
@@ -162,11 +166,13 @@ RETRY_GUIDANCE: dict[ErrorCode, str] = {
             "already have been accepted and charged, so never a",
             "ssume nothing was charged; read the original opera",
             "tion by its id (the meter charge or the direct rec",
-            "harge) before any new attempt. A repeated create w",
-            "hose id is still unknown to this application a min",
-            "ute after it was admitted also closes as idempoten",
-            "cy_conflict (409); use a new UUID only for a genui",
-            "nely new operation.",
+            "harge) before any new attempt. For an operator ref",
+            "und request, read the exchange: its refundRequests",
+            " show what was accepted. A repeated create whose i",
+            "d is still unknown to this application a minute af",
+            "ter it was admitted also closes as idempotency_con",
+            "flict (409); use a new UUID only for a genuinely n",
+            "ew operation.",
         )
     ),
     ErrorCode.INSUFFICIENT_BALANCE: "".join(
@@ -271,6 +277,20 @@ RETRY_GUIDANCE: dict[ErrorCode, str] = {
     ),
     ErrorCode.QUANTITY_UNAVAILABLE: "Refresh Catalogue data or submit a new operation with an available quantity.",
     ErrorCode.RATE_LIMITED: "honour Retry-After when present; otherwise use bounded exponential backoff.",
+    ErrorCode.REFUND_NOT_ALLOWED: "".join(
+        (
+            "Read the exchange. A full refund needs inProgress ",
+            "or suspendedDataError; partial refunds are not gen",
+            "erally available.",
+        )
+    ),
+    ErrorCode.REFUND_REQUEST_PENDING: "".join(
+        (
+            "A request on this exchange already waits for a dec",
+            "ision. Read the exchange until it is approved or r",
+            "ejected before sending another.",
+        )
+    ),
     ErrorCode.REPLAY_DETECTED: "".join(
         (
             "Use a fresh nonce and signature while preserving t",
@@ -405,6 +425,8 @@ _BY_WIRE: dict[str, ErrorCode] = {
     "purchase_not_allowed": ErrorCode.PURCHASE_NOT_ALLOWED,
     "quantity_unavailable": ErrorCode.QUANTITY_UNAVAILABLE,
     "rate_limited": ErrorCode.RATE_LIMITED,
+    "refund_not_allowed": ErrorCode.REFUND_NOT_ALLOWED,
+    "refund_request_pending": ErrorCode.REFUND_REQUEST_PENDING,
     "replay_detected": ErrorCode.REPLAY_DETECTED,
     "request_timeout": ErrorCode.REQUEST_TIMEOUT,
     "resource_not_found": ErrorCode.RESOURCE_NOT_FOUND,

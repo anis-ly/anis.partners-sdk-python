@@ -43,6 +43,8 @@ The SDK's `ErrorCode` values come from `contracts/error-catalogue.json`; the tab
 | `currency_not_supported` | 422 | `ValidationFailedError` | no | no |
 | `daily_limit_exceeded` | 429 | `LimitExceededError` | no | no |
 | `direct_recharge_not_suspended` | 409 | `AnisApiError` | no | no |
+| `refund_request_pending` | 409 | `AnisApiError` | no | no |
+| `refund_not_allowed` | 409 | `AnisApiError` | no | no |
 | `direct_recharge_product_unavailable` | 409 | `AnisApiError` | no | no |
 | `dependency_unavailable` | 503 | `DependencyUnavailableError` | yes | yes |
 | `idempotency_conflict` | 409 | `IdempotencyConflictError` | no | no |

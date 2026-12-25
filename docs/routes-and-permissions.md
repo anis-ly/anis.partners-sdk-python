@@ -35,6 +35,9 @@ Every partner request is signed, on every partner route; enrollment requests car
 | `direct_recharges.create()` / `resume()` | `POST /v1/wallets/{walletId}/direct-recharges` | `direct_recharges:create` | order | signed, verified | direct recharge JSON | requests, orders |
 | `direct_recharges.get()` | `GET /v1/direct-recharges/{operationId}` | `direct_recharges:read` | safe read | signed, verified | none | requests |
 | `direct_recharges.update_recipient()` | `PATCH /v1/direct-recharges/{operationId}/recipient` | `direct_recharges:create` | nonce mutation | signed, verified | recipient JSON | requests |
+| `operator_exchanges.get_operator_exchanges()` / `get_operator_exchanges_page()` | `GET /v1/operator/exchanges` | `operator_exchanges:read` | safe read | signed, verified | none | requests |
+| `operator_exchanges.get()` | `GET /v1/operator/exchanges/{exchangeId}` | `operator_exchanges:read` | safe read | signed, verified | none | requests |
+| `operator_exchanges.request_refund()` | `POST /v1/operator/exchanges/{exchangeId}/refund-requests` | `operator_refunds:create` | order | signed, verified | refund JSON | requests |
 | `webhook_endpoint.get()` | `GET /v1/webhook-endpoint` | no scope required | safe read | unsigned, not verified | none | requests |
 | `webhook_endpoint.set()` | `PUT /v1/webhook-endpoint` | no scope required | nonce mutation | signed, verified | `{"url":"…"}` | requests |
 | `webhook_endpoint.test()` | `POST /v1/webhook-endpoint/test` | no scope required | nonce mutation | signed, verified | exactly `{}` | requests |
