@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from pathlib import Path
 from typing import cast
 from uuid import UUID, uuid4
@@ -202,3 +202,11 @@ def test_a_recorded_request_reads_back_and_totals_are_exact() -> None:
     assert CreateBulkOrderRequest.total_of(lines).to_wire_amount() == "0.010"
     with pytest.raises(ValueError, match="at least one line"):
         CreateBulkOrderRequest.total_of([])
+
+
+def test_a_total_stays_exact_when_the_partner_lowered_the_decimal_precision() -> None:
+    """A program that rounds its own numbers to three digits must still order at the exact total."""
+    with localcontext() as context:
+        context.prec = 3
+        total = CreateBulkOrderRequest.total_of([_line(CARD, 7, "123.456"), _line(_ITUNES, 1, "1000.001")])
+    assert total.to_wire_amount() == "1864.193"

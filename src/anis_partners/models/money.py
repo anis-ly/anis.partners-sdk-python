@@ -1,6 +1,7 @@
 """Exact decimal money values for prices read from and sent to Anis."""
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, localcontext
@@ -100,6 +101,13 @@ class Money:
 
     def __str__(self) -> str:
         return f"{self.to_wire_amount()} {self.currency}"
+
+
+def add_exactly(amounts: Iterable[Money]) -> Decimal:
+    """Add amounts at the SDK's own precision, whatever decimal precision the partner's program uses."""
+    with localcontext() as context:
+        context.prec = _DECIMAL_PRECISION
+        return sum((money.amount for money in amounts), Decimal(0))
 
 
 def _decimal_places(value: Decimal) -> int:
