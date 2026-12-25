@@ -166,11 +166,13 @@ RETRY_GUIDANCE: dict[ErrorCode, str] = {
             "already have been accepted and charged, so never a",
             "ssume nothing was charged; read the original opera",
             "tion by its id (the meter charge or the direct rec",
-            "harge) before any new attempt. A repeated create w",
-            "hose id is still unknown to this application a min",
-            "ute after it was admitted also closes as idempoten",
-            "cy_conflict (409); use a new UUID only for a genui",
-            "nely new operation.",
+            "harge) before any new attempt. For an operator ref",
+            "und request, read the exchange: its refundRequests",
+            " show what was accepted. A repeated create whose i",
+            "d is still unknown to this application a minute af",
+            "ter it was admitted also closes as idempotency_con",
+            "flict (409); use a new UUID only for a genuinely n",
+            "ew operation.",
         )
     ),
     ErrorCode.INSUFFICIENT_BALANCE: "".join(

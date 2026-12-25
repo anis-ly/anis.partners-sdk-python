@@ -5618,7 +5618,7 @@
         "name": "Idempotency-Key",
         "in": "header",
         "required": true,
-        "description": "Canonical UUID equal to the global operation identifier. The same key with changed application, target or semantic intent is a conflict.",
+        "description": "A canonical UUID you choose for one request. For an order, a bulk order, a meter charge and a direct recharge it is also the global operation identifier. For an operator refund request it names that request only: it is not an operation identifier, and each application has its own keys. The same key with changed target or semantic intent is a conflict.",
         "schema": {
           "$ref": "#/components/schemas/Uuid"
         }
