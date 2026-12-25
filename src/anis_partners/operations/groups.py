@@ -20,6 +20,7 @@ from anis_partners.models import (
     CatalogueCard,
     CatalogueCategory,
     CatalogueSubcategory,
+    CreateBulkOrderRequest,
     CreateOrderRequest,
     KeyRevoked,
     MaskedCard,
@@ -92,6 +93,7 @@ from anis_partners.operations.transport import (
     read_recipient_update,
     record_order_outcome,
     record_unknown_order,
+    validate_bulk_order,
     validate_order,
 )
 from anis_partners.signing.errors import RequestSigningError
@@ -404,6 +406,18 @@ class SyncOrderOperations:
         """Repeat the exact order body with the same operation id to recover an unknown outcome."""
         return self._send(wallet_id, operation_id, order, True)
 
+    def create_bulk(
+        self, *, wallet_id: UUID | str, operation_id: UUID | str, order: CreateBulkOrderRequest
+    ) -> OrderResult:
+        """Buy several different cards on one invoice, all or nothing; the outcomes are those of ``create``."""
+        return self._send(wallet_id, operation_id, order, False)
+
+    def resume_bulk(
+        self, *, wallet_id: UUID | str, operation_id: UUID | str, order: CreateBulkOrderRequest
+    ) -> OrderResult:
+        """Repeat the exact lines with the same operation id to recover an unknown bulk order."""
+        return self._send(wallet_id, operation_id, order, True)
+
     def get(self, operation_id: UUID | str) -> Order:
         """Read order state without dispatching recovery or revealing credentials."""
         identifier = _id(operation_id, "operation_id")
@@ -413,14 +427,23 @@ class SyncOrderOperations:
         )[0]
 
     def _send(
-        self, wallet_id: UUID | str, operation_id: UUID | str, order: CreateOrderRequest, resuming: bool
+        self,
+        wallet_id: UUID | str,
+        operation_id: UUID | str,
+        order: CreateOrderRequest | CreateBulkOrderRequest,
+        resuming: bool,
     ) -> OrderResult:
         wallet, operation = _id(wallet_id, "wallet_id"), _id(operation_id, "operation_id")
         if order is None:
             raise TypeError("order cannot be None.")
-        validate_order(order)
-        route = "/v1/wallets/{walletId}/orders"
-        spec = _spec(self._transport.core, "POST", route, f"/v1/wallets/{wallet}/orders", order, operation)
+        if isinstance(order, CreateBulkOrderRequest):
+            validate_bulk_order(order)
+            resource = "bulk-orders"
+        else:
+            validate_order(order)
+            resource = "orders"
+        route = f"/v1/wallets/{{walletId}}/{resource}"
+        spec = _spec(self._transport.core, "POST", route, f"/v1/wallets/{wallet}/{resource}", order, operation)
         reason: str | None = None
         try:
             model, response, _ = self._transport.send(spec, Order.from_json)
@@ -697,6 +720,18 @@ class AsyncOrderOperations:
         """Repeat the same signed order intent and id to resolve an unknown earlier answer."""
         return await self._send(wallet_id, operation_id, order, True)
 
+    async def create_bulk(
+        self, *, wallet_id: UUID | str, operation_id: UUID | str, order: CreateBulkOrderRequest
+    ) -> OrderResult:
+        """Buy several different cards on one invoice, all or nothing; the outcomes are those of ``create``."""
+        return await self._send(wallet_id, operation_id, order, False)
+
+    async def resume_bulk(
+        self, *, wallet_id: UUID | str, operation_id: UUID | str, order: CreateBulkOrderRequest
+    ) -> OrderResult:
+        """Repeat the exact lines with the same operation id to recover an unknown bulk order."""
+        return await self._send(wallet_id, operation_id, order, True)
+
     async def get(self, operation_id: UUID | str) -> Order:
         """Read order state only; a GET does not drive recovery or return credentials."""
         identifier = _id(operation_id, "operation_id")
@@ -708,14 +743,23 @@ class AsyncOrderOperations:
         )[0]
 
     async def _send(
-        self, wallet_id: UUID | str, operation_id: UUID | str, order: CreateOrderRequest, resuming: bool
+        self,
+        wallet_id: UUID | str,
+        operation_id: UUID | str,
+        order: CreateOrderRequest | CreateBulkOrderRequest,
+        resuming: bool,
     ) -> OrderResult:
         wallet, operation = _id(wallet_id, "wallet_id"), _id(operation_id, "operation_id")
         if order is None:
             raise TypeError("order cannot be None.")
-        validate_order(order)
-        route = "/v1/wallets/{walletId}/orders"
-        spec = _spec(self._transport.core, "POST", route, f"/v1/wallets/{wallet}/orders", order, operation)
+        if isinstance(order, CreateBulkOrderRequest):
+            validate_bulk_order(order)
+            resource = "bulk-orders"
+        else:
+            validate_order(order)
+            resource = "orders"
+        route = f"/v1/wallets/{{walletId}}/{resource}"
+        spec = _spec(self._transport.core, "POST", route, f"/v1/wallets/{wallet}/{resource}", order, operation)
         reason: str | None = None
         try:
             model, response, _ = await self._transport.send(spec, Order.from_json)

@@ -17,6 +17,7 @@ Every partner request is signed, on every partner route; enrollment requests car
 | `catalogue.get_subcategory()` | `GET /v1/wallets/{walletId}/catalog/subcategories/{subcategoryId}` | `catalogue:read` | safe read | unsigned, not verified | none | requests |
 | `catalogue.list_cards()` / `list_cards_page()` | `GET /v1/wallets/{walletId}/catalog/subcategories/{subcategoryId}/cards` | `catalogue:read` | safe read | unsigned, not verified | none | requests |
 | `orders.create()` / `resume()` | `POST /v1/wallets/{walletId}/orders` | `orders:create` | order | signed, verified | order JSON | requests, orders |
+| `orders.create_bulk()` / `resume_bulk()` | `POST /v1/wallets/{walletId}/bulk-orders` | `orders:create` | order | signed, verified | order JSON with its lines | requests, orders (one request counts once) |
 | `orders.get()` | `GET /v1/orders/{operationId}` | `orders:read`, or `orders:create` for this application's own orders | safe read | signed, verified | none | requests |
 | `owned_cards.list()` / `list_page()` | `GET /v1/wallets/{walletId}/owned-cards` | `cards:read` | safe read | unsigned, not verified | none | requests |
 | `owned_cards.get()` | `GET /v1/wallets/{walletId}/owned-cards/{soldCardId}` | `cards:read` | safe read | unsigned, not verified | none | requests |

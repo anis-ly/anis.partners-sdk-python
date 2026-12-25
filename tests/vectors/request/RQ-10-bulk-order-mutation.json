@@ -1,0 +1,57 @@
+{
+  "id": "RQ-10-bulk-order-mutation",
+  "title": "Bulk order creation: the full profile over a body with several lines",
+  "description": "Several cards in one order are signed exactly like one card: the same profile, the same component order and the digest of the body bytes as sent. The lines are signed in the order they were sent.",
+  "profile": "OrderMutation",
+  "coveredComponents": [
+    "@method",
+    "@authority",
+    "@path",
+    "@query",
+    "content-digest",
+    "nonce",
+    "idempotency-key",
+    "x-anis-date"
+  ],
+  "key": {
+    "keyId": "3f2a9c14-8d6e-4b21-9f07-5c8ab2d61e43",
+    "privateKeyPkcs8Base64": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgyIpGK3RErH7j8NIijtNQ18k1tgiJBfxXcJ/qX\u002BdZdzahRANCAASZ08XDV443a7dWnaQlMgX8dHIShU8Ta3IMgBcb2/O4nNvjoDQD0pcOP5uDAIq72HMqwK/\u002BX0kbY4X8J7QRc7xK",
+    "publicJwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "mdPFw1eON2u3Vp2kJTIF_HRyEoVPE2tyDIAXG9vzuJw",
+      "y": "2-OgNAPSlw4_m4MAirvYcyrAr_5fSRtjhfwntBFzvEo",
+      "kid": "3f2a9c14-8d6e-4b21-9f07-5c8ab2d61e43"
+    }
+  },
+  "request": {
+    "routeTemplate": "/v1/wallets/{walletId}/bulk-orders",
+    "method": "POST",
+    "authorityAsGiven": "partners.anis.ly",
+    "authority": "partners.anis.ly",
+    "path": "/v1/wallets/2f1c8a94-6d37-4e52-b8a1-0c9e5d3f7b26/bulk-orders",
+    "canonicalQuery": "",
+    "anisDate": "2026-09-19T08:00:00Z",
+    "nonce": "b2F1dGgtbm9uY2UtMDAx",
+    "idempotencyKey": "9b2e4f17-3c6a-4d58-b0e1-7a5c8d2f6b34",
+    "bodyBase64": "eyJsaW5lcyI6W3siY2FyZElkIjoiOGQ0YjFlNzMtOWEyNS00YzYwLThmMzctNmIyZTlkNWExYzQ4IiwicXVhbnRpdHkiOjIsImV4cGVjdGVkVW5pdFByaWNlIjp7ImFtb3VudCI6IjEwLjUwMCIsImN1cnJlbmN5IjoiTFlEIn19LHsiY2FyZElkIjoiNWU3YzJhOTEtNGYzOC00ZDA2LTliMWEtOGMzZDZlMGYyYjU3IiwicXVhbnRpdHkiOjEsImV4cGVjdGVkVW5pdFByaWNlIjp7ImFtb3VudCI6IjIyLjAwMCIsImN1cnJlbmN5IjoiTFlEIn19XSwiZXhwZWN0ZWRUb3RhbCI6eyJhbW91bnQiOiI0My4wMDAiLCJjdXJyZW5jeSI6IkxZRCJ9LCJleHRlcm5hbFJlZmVyZW5jZSI6IkRFTU8tMDAwMDAxIiwidXNlQWxsb3dlZERlYnQiOmZhbHNlfQ==",
+    "bodyUtf8": "{\u0022lines\u0022:[{\u0022cardId\u0022:\u00228d4b1e73-9a25-4c60-8f37-6b2e9d5a1c48\u0022,\u0022quantity\u0022:2,\u0022expectedUnitPrice\u0022:{\u0022amount\u0022:\u002210.500\u0022,\u0022currency\u0022:\u0022LYD\u0022}},{\u0022cardId\u0022:\u00225e7c2a91-4f38-4d06-9b1a-8c3d6e0f2b57\u0022,\u0022quantity\u0022:1,\u0022expectedUnitPrice\u0022:{\u0022amount\u0022:\u002222.000\u0022,\u0022currency\u0022:\u0022LYD\u0022}}],\u0022expectedTotal\u0022:{\u0022amount\u0022:\u002243.000\u0022,\u0022currency\u0022:\u0022LYD\u0022},\u0022externalReference\u0022:\u0022DEMO-000001\u0022,\u0022useAllowedDebt\u0022:false}"
+  },
+  "signature": {
+    "created": 1789804800,
+    "expires": 1789804860
+  },
+  "expected": {
+    "contentDigest": "sha-256=:ZUeUbUO5Qv1HJx2DEV8Onbaf5iXeo26hqIaEN8ZMkWQ=:",
+    "signatureInput": "sig1=(\u0022@method\u0022 \u0022@authority\u0022 \u0022@path\u0022 \u0022@query\u0022 \u0022content-digest\u0022 \u0022nonce\u0022 \u0022idempotency-key\u0022 \u0022x-anis-date\u0022);created=1789804800;expires=1789804860;keyid=\u00223f2a9c14-8d6e-4b21-9f07-5c8ab2d61e43\u0022;alg=\u0022ecdsa-p256-sha256\u0022;nonce=\u0022b2F1dGgtbm9uY2UtMDAx\u0022",
+    "signatureBaseBase64": "IkBtZXRob2QiOiBQT1NUCiJAYXV0aG9yaXR5IjogcGFydG5lcnMuYW5pcy5seQoiQHBhdGgiOiAvdjEvd2FsbGV0cy8yZjFjOGE5NC02ZDM3LTRlNTItYjhhMS0wYzllNWQzZjdiMjYvYnVsay1vcmRlcnMKIkBxdWVyeSI6ID8KImNvbnRlbnQtZGlnZXN0Ijogc2hhLTI1Nj06WlVlVWJVTzVRdjFISngyREVWOE9uYmFmNWlYZW8yNmhxSWFFTjhaTWtXUT06CiJub25jZSI6IGIyRjFkR2d0Ym05dVkyVXRNREF4CiJpZGVtcG90ZW5jeS1rZXkiOiA5YjJlNGYxNy0zYzZhLTRkNTgtYjBlMS03YTVjOGQyZjZiMzQKIngtYW5pcy1kYXRlIjogMjAyNi0wOS0xOVQwODowMDowMFoKIkBzaWduYXR1cmUtcGFyYW1zIjogKCJAbWV0aG9kIiAiQGF1dGhvcml0eSIgIkBwYXRoIiAiQHF1ZXJ5IiAiY29udGVudC1kaWdlc3QiICJub25jZSIgImlkZW1wb3RlbmN5LWtleSIgIngtYW5pcy1kYXRlIik7Y3JlYXRlZD0xNzg5ODA0ODAwO2V4cGlyZXM9MTc4OTgwNDg2MDtrZXlpZD0iM2YyYTljMTQtOGQ2ZS00YjIxLTlmMDctNWM4YWIyZDYxZTQzIjthbGc9ImVjZHNhLXAyNTYtc2hhMjU2Ijtub25jZT0iYjJGMWRHZ3RibTl1WTJVdE1EQXgi",
+    "signatureBaseUtf8": "\u0022@method\u0022: POST\n\u0022@authority\u0022: partners.anis.ly\n\u0022@path\u0022: /v1/wallets/2f1c8a94-6d37-4e52-b8a1-0c9e5d3f7b26/bulk-orders\n\u0022@query\u0022: ?\n\u0022content-digest\u0022: sha-256=:ZUeUbUO5Qv1HJx2DEV8Onbaf5iXeo26hqIaEN8ZMkWQ=:\n\u0022nonce\u0022: b2F1dGgtbm9uY2UtMDAx\n\u0022idempotency-key\u0022: 9b2e4f17-3c6a-4d58-b0e1-7a5c8d2f6b34\n\u0022x-anis-date\u0022: 2026-09-19T08:00:00Z\n\u0022@signature-params\u0022: (\u0022@method\u0022 \u0022@authority\u0022 \u0022@path\u0022 \u0022@query\u0022 \u0022content-digest\u0022 \u0022nonce\u0022 \u0022idempotency-key\u0022 \u0022x-anis-date\u0022);created=1789804800;expires=1789804860;keyid=\u00223f2a9c14-8d6e-4b21-9f07-5c8ab2d61e43\u0022;alg=\u0022ecdsa-p256-sha256\u0022;nonce=\u0022b2F1dGgtbm9uY2UtMDAx\u0022"
+  },
+  "crossValidation": {
+    "parsedByRuntime": true,
+    "componentsMatchRouteProfile": true,
+    "runtimeRebuiltIdenticalBase": true,
+    "verifiedByRuntimeVerifier": true,
+    "boundToRuntimeRouteRegistry": true
+  }
+}

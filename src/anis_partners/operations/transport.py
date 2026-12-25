@@ -28,7 +28,14 @@ from anis_partners.errors import (
 )
 from anis_partners.errors.base import KeyDocumentUnavailableError
 from anis_partners.models._json import wire_value
-from anis_partners.models.orders import CreateOrderRequest, Order, OrderResult
+from anis_partners.models.orders import (
+    MAX_BULK_ORDER_CARDS,
+    MAX_BULK_ORDER_LINES,
+    CreateBulkOrderRequest,
+    CreateOrderRequest,
+    Order,
+    OrderResult,
+)
 from anis_partners.observability.telemetry import (
     USER_AGENT,
     order_outcomes,
@@ -585,6 +592,26 @@ def validate_order(order: CreateOrderRequest) -> None:
         )
     if order.expected_unit_price.currency != order.expected_total.currency:
         raise ValueError("expected_total currency must match expected_unit_price currency.")
+
+
+def validate_bulk_order(order: CreateBulkOrderRequest) -> None:
+    """Refuse lines the gateway would refuse, before anything is signed or sent."""
+    if not 1 <= len(order.lines) <= MAX_BULK_ORDER_LINES:
+        raise ValueError(f"A bulk order takes 1 to {MAX_BULK_ORDER_LINES} lines.")
+    for line in order.lines:
+        if line.quantity < 1:
+            raise ValueError("Every line must be for at least one card.")
+        if line.expected_unit_price.amount <= 0:
+            raise ValueError("expected_unit_price must be greater than zero.")
+        if line.expected_unit_price.currency != order.expected_total.currency:
+            raise ValueError("Every line and expected_total must carry the same currency.")
+    if len({str(line.card_id).lower() for line in order.lines}) != len(order.lines):
+        raise ValueError("Each card appears in one line only; put its whole quantity there.")
+    if sum(line.quantity for line in order.lines) > MAX_BULK_ORDER_CARDS:
+        raise ValueError(f"A bulk order takes at most {MAX_BULK_ORDER_CARDS} cards over all its lines.")
+    expected = CreateBulkOrderRequest.total_of(order.lines)
+    if expected.amount != order.expected_total.amount:
+        raise ValueError(f"expected_total must equal the sum of the lines ({expected.to_wire_amount()}).")
 
 
 def classify_order(order: Order, response: httpx.Response) -> OrderResult:

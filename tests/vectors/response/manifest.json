@@ -4,8 +4,8 @@
   "label": "sig1",
   "generatedFrom": "anis.partners-consumers-gateway PartnerResponseSigner / PartnerSignatureBase",
   "skewSeconds": 60,
-  "total": 50,
-  "accept": 14,
+  "total": 52,
+  "accept": 16,
   "reject": 36,
   "vectors": [
     {
@@ -264,6 +264,20 @@
       "id": "RS-010-invoice-reveal-200",
       "title": "Invoice reveal, 200, no-store",
       "route": "POST /v1/wallets/{walletId}/invoices/{invoiceId}/owned-cards/reveal",
+      "outcome": "accept",
+      "reason": null
+    },
+    {
+      "id": "RS-011-bulk-order-201-created",
+      "title": "Bulk order created, 201, one invoice with several lines",
+      "route": "POST /v1/wallets/{walletId}/bulk-orders",
+      "outcome": "accept",
+      "reason": null
+    },
+    {
+      "id": "RS-012-bulk-order-409-refused-lines",
+      "title": "Bulk order refused, 409 Problem naming the lines that caused it",
+      "route": "POST /v1/wallets/{walletId}/bulk-orders",
       "outcome": "accept",
       "reason": null
     },

@@ -82,6 +82,46 @@ A spending-cap refusal (`spending_limit_exceeded`, HTTP 429, `LimitExceededError
 
 The sync and async clients raise `ValueError` or `TypeError` directly for invalid caller arguments, including malformed ids, a missing order, or invalid quantity and price arithmetic. These checks happen before a request is built or sent. Once those arguments are valid, a request-signing failure such as a signer or serialization problem raises `RequestSigningError` before send and is never an unknown order result. A transport timeout, connection failure, or discarded answer after handoff is `OrderOutcomeUnknown`.
 
+## Several cards in one order
+
+`create_bulk` buys several different cards on **one invoice, all or nothing**: every card is sold, or nothing is sold or charged.
+
+```python
+from uuid import UUID
+
+from anis_partners import (
+    AnisApiError,
+    AnisPartnersClient,
+    BulkOrderLineRequest,
+    CatalogueCard,
+    CreateBulkOrderRequest,
+    OrderNotPlaced,
+    OrderResult,
+)
+
+
+def buy_together(
+    client: AnisPartnersClient, wallet: UUID, operation: UUID, chosen: list[tuple[CatalogueCard, int]]
+) -> OrderResult:
+    """Persist the operation id and the request before calling this."""
+    lines = []
+    for item, quantity in chosen:
+        if item.unit_price is None:
+            raise ValueError(f"Card {item.id} cannot be sold to this wallet.")
+        lines.append(BulkOrderLineRequest(item.id, quantity, item.unit_price))
+    bulk = CreateBulkOrderRequest(tuple(lines), CreateBulkOrderRequest.total_of(lines))
+    result = client.orders.create_bulk(wallet_id=wallet, operation_id=operation, order=bulk)
+    if isinstance(result, OrderNotPlaced) and isinstance(result.refusal, AnisApiError):
+        for line in result.refusal.refused_lines:
+            print("Refused:", line.card_id, line.code)
+    return result
+```
+
+- 1 to 20 lines, each card once, one currency, and at most 100 cards over all the lines. The SDK checks these and the total before anything is sent.
+- The outcomes are the same five. To recover, call `resume_bulk` with the same id and the same lines. An id already used for `create` is refused here as `idempotency_conflict`, and the other way round.
+- `order.lines` replaces `card_id` and `quantity`. Every credential names its card in `card.id`, which matches one line.
+- `refusal.refused_lines` names **each** card that caused the refusal, with its own code, so you can order the others under a **new** id. It is empty when the refusal is about the whole order, such as the balance.
+
 ## Meter charges and direct recharges
 
 A meter charge (`meter_charges.create`) and a direct recharge (`direct_recharges.create`) spend money exactly like an order and follow the same rules. Your application owns the operation id and the unchanged request: record both before the call, and recover with `resume` using the same id, wallet and request. Resuming sends a fresh signature and nonce for identical bytes; it never makes a new purchase.

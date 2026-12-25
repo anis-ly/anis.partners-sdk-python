@@ -55,8 +55,8 @@ def test_sdk_route_table_matches_published_surface_in_both_directions() -> None:
     sdk = {(route.method, route.template) for route in PARTNER_ROUTES}
     assert set(published) - sdk == _STAGING_TEST_ONLY_ROUTES
     assert sdk - set(published) == set()
-    assert len(published) == 42
-    assert len(PARTNER_ROUTES) == 39
+    assert len(published) == 43
+    assert len(PARTNER_ROUTES) == 40
 
 
 def test_each_route_has_the_profile_assigned_by_the_contract() -> None:
@@ -92,8 +92,8 @@ def test_product_routes_match_the_published_route_ids_scopes_and_wallet_binding(
 def test_published_surface_counts_pin_the_full_gateway_catalogue() -> None:
     """Count the whole contract so a route added or removed upstream is noticed."""
     published = _published()
-    assert len(published) == 42
-    assert sum(info.get("signsResponse") is True for info in published.values()) == 21
+    assert len(published) == 43
+    assert sum(info.get("signsResponse") is True for info in published.values()) == 22
     assert sum(info.get("signsResponse") is False for info in published.values()) == 21
 
 

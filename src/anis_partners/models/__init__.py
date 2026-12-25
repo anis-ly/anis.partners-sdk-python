@@ -74,9 +74,12 @@ from anis_partners.models.meter_charges import (
 )
 from anis_partners.models.money import Money
 from anis_partners.models.orders import (
+    BulkOrderLineRequest,
+    CreateBulkOrderRequest,
     CreateOrderRequest,
     Order,
     OrderCompleted,
+    OrderLine,
     OrderNotPlaced,
     OrderOutcomeUnknown,
     OrderProcessing,
@@ -120,6 +123,7 @@ from anis_partners.models.webhooks import (
 __all__ = [
     "ApplicationIdentity",
     "ApplicationSuspended",
+    "BulkOrderLineRequest",
     "CardClassification",
     "CardSummary",
     "CatalogueCard",
@@ -127,6 +131,7 @@ __all__ = [
     "CatalogueCategory",
     "CatalogueCategoryType",
     "CatalogueSubcategory",
+    "CreateBulkOrderRequest",
     "CreateDirectRechargeRequest",
     "CreateMeterChargeRequest",
     "CreateOrderRequest",
@@ -189,6 +194,7 @@ __all__ = [
     "Money",
     "Order",
     "OrderCompleted",
+    "OrderLine",
     "OrderNotPlaced",
     "OrderOutcomeUnknown",
     "OrderProcessing",
