@@ -4,7 +4,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from datetime import datetime, timedelta
-from decimal import Decimal
 from enum import StrEnum
 from typing import TypeAlias
 from uuid import UUID
@@ -22,7 +21,7 @@ from anis_partners.models._json import (
     timestamp,
 )
 from anis_partners.models.cards import RevealedCredential
-from anis_partners.models.money import Money
+from anis_partners.models.money import Money, add_exactly
 
 
 class OrderStatus(StrEnum):
@@ -119,12 +118,9 @@ class CreateBulkOrderRequest:
         if not lines:
             raise ValueError("A bulk order needs at least one line.")
         currency = lines[0].expected_unit_price.currency
-        thousandths = 0
-        for line in lines:
-            if line.expected_unit_price.currency != currency:
-                raise ValueError("Every line must carry the same currency.")
-            thousandths += int(line.expected_unit_price.multiply(line.quantity).amount.scaleb(3))
-        return Money(Decimal(thousandths).scaleb(-3), currency)
+        if any(line.expected_unit_price.currency != currency for line in lines):
+            raise ValueError("Every line must carry the same currency.")
+        return Money(add_exactly(line.expected_unit_price.multiply(line.quantity) for line in lines), currency)
 
     @classmethod
     def from_json(cls, data: object) -> "CreateBulkOrderRequest":
