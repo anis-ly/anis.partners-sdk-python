@@ -16,7 +16,6 @@ from anis_partners.operations.groups import (
     AsyncDirectRechargeOperations,
     AsyncDirectRechargeProductOperations,
     AsyncMeterChargeOperations,
-    AsyncOperatorExchangeOperations,
     AsyncOrderOperations,
     AsyncOwnedCardOperations,
     AsyncProfileOperations,
@@ -29,7 +28,6 @@ from anis_partners.operations.groups import (
     SyncDirectRechargeOperations,
     SyncDirectRechargeProductOperations,
     SyncMeterChargeOperations,
-    SyncOperatorExchangeOperations,
     SyncOrderOperations,
     SyncOwnedCardOperations,
     SyncProfileOperations,
@@ -83,7 +81,6 @@ class AnisPartnersClient:
         self.meter_charges = SyncMeterChargeOperations(transport)
         self.direct_recharge_products = SyncDirectRechargeProductOperations(transport)
         self.direct_recharges = SyncDirectRechargeOperations(transport)
-        self.operator_exchanges = SyncOperatorExchangeOperations(transport)
         self.webhook_endpoint = SyncWebhookEndpointOperations(transport)
         self.webhook_events = SyncWebhookEventOperations(transport)
         self.owned_cards = SyncOwnedCardOperations(transport)
@@ -140,7 +137,6 @@ class AsyncAnisPartnersClient:
         self.meter_charges = AsyncMeterChargeOperations(transport)
         self.direct_recharge_products = AsyncDirectRechargeProductOperations(transport)
         self.direct_recharges = AsyncDirectRechargeOperations(transport)
-        self.operator_exchanges = AsyncOperatorExchangeOperations(transport)
         self.webhook_endpoint = AsyncWebhookEndpointOperations(transport)
         self.webhook_events = AsyncWebhookEventOperations(transport)
         self.owned_cards = AsyncOwnedCardOperations(transport)
