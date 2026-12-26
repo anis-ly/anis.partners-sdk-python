@@ -7,6 +7,8 @@
 - `orders.create_bulk` and `orders.resume_bulk`, on both clients: buy 1 to 20 different cards, at most 100 cards in all, in one order on one invoice, all or nothing. The outcomes and the recovery rule are those of `create`.
 - `CreateBulkOrderRequest.total_of` adds the lines up exactly.
 - `Order.lines` on every answer to a bulk order; `card_id` and `quantity` stay for an order of one card.
+- `DirectRechargeRecipientField.is_required` says whether a create must carry a value; an optional field may be left out or sent empty.
+- `DirectRecharge.contact_phone`, `reference_number` and `payment_failure_reason` on a full read, and `DirectRechargeSummary.price`, `commission`, `exchange_rate` and `note` on a list item. All of them are optional.
 - `AnisApiError.refused_lines` names each card that caused the refusal of a bulk order, with its own code.
 
 ## [2.3.0] - 2026-11-11
