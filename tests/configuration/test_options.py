@@ -15,6 +15,7 @@ def test_options_bind_from_the_anis_partners_section() -> None:
                 "Authority": "https://partners.example",
                 "SignatureLifetime": "00:00:45",
                 "AcceptLanguage": "English",
+                "SvgCardIcons": True,
                 "SigningKeyCacheDuration": "00:05:00",
                 "Timeout": "00:00:45",
             }
@@ -23,6 +24,7 @@ def test_options_bind_from_the_anis_partners_section() -> None:
     assert options.authority == "https://partners.example"
     assert options.signature_lifetime_seconds == 45
     assert options.accept_language is AcceptLanguage.ENGLISH
+    assert options.svg_card_icons is True
     assert options.signing_key_cache_seconds == 300
     assert options.timeout_seconds == 45
 
@@ -40,6 +42,7 @@ def test_options_bind_snake_case_without_a_section_wrapper() -> None:
     )
     assert options.authority == "http://localhost:8080"
     assert options.accept_language is AcceptLanguage.ARABIC
+    assert options.svg_card_icons is False
     assert options.timeout_seconds == 4.5
 
 
@@ -126,6 +129,14 @@ def test_authority_rejects_userinfo_bad_ports_paths_and_unicode_hosts(authority:
     """Prevent HTTP Basic credentials, invalid Host forms, and mismatched canonical authorities."""
     with pytest.raises(ValueError, match=r"ClientOptions\.authority"):
         ClientOptions(authority)
+
+
+def test_options_refuse_an_svg_card_icons_value_that_is_not_a_boolean() -> None:
+    """A text value such as "false" must not silently switch the icons on."""
+    with pytest.raises(ValueError, match=r"ClientOptions\.svg_card_icons"):
+        ClientOptions.from_mapping({"authority": "https://partners.example", "svg_card_icons": "false"})
+    with pytest.raises(ValueError, match=r"ClientOptions\.svg_card_icons"):
+        ClientOptions("https://partners.example", svg_card_icons=cast(bool, "false"))
 
 
 def test_options_require_accept_language_enum_at_construction() -> None:

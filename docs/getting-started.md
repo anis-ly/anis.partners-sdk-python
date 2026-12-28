@@ -66,6 +66,7 @@ options = ClientOptions(
     authority="https://<authority Anis gave you>",
     signature_lifetime_seconds=60,  # 1–60 seconds
     accept_language=AcceptLanguage.ARABIC,  # presentation only
+    svg_card_icons=True,  # SVG card logos; leave it out for PNG or JPEG
     signing_key_cache_seconds=300,
     timeout_seconds=30,
 )

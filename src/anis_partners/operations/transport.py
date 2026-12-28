@@ -137,6 +137,8 @@ class RequestCore:
         headers: dict[str, str] = {"Accept-Encoding": "identity", "User-Agent": USER_AGENT}
         if self.options.accept_language is not AcceptLanguage.UNSPECIFIED:
             headers["Accept-Language"] = self.options.accept_language.value
+        if self.options.svg_card_icons:
+            headers["X-Image-Set"] = "svg"
         if spec.authorization is not None:
             headers["Authorization"] = spec.authorization
         if body is not None and body:

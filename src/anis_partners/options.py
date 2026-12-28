@@ -32,6 +32,8 @@ class ClientOptions:
     accept_language: AcceptLanguage = field(default=AcceptLanguage.UNSPECIFIED, kw_only=True)
     signing_key_cache_seconds: int = field(default=MAX_SIGNING_KEY_CACHE_SECONDS, kw_only=True)
     timeout_seconds: float = field(default=30, kw_only=True)
+    svg_card_icons: bool = field(default=False, kw_only=True)
+    """Ask for SVG card logos; PNG or JPEG otherwise, also while Anis has the SVG icons switched off."""
 
     def __post_init__(self) -> None:
         """Validate before requests can be sent, since invalid settings must not fail after an order starts."""
@@ -80,6 +82,8 @@ class ClientOptions:
             )
         if not isinstance(self.accept_language, AcceptLanguage):
             raise ValueError("ClientOptions.accept_language must be an AcceptLanguage value.")
+        if not isinstance(self.svg_card_icons, bool):
+            raise ValueError("ClientOptions.svg_card_icons must be True or False.")
         normalized = httpx.URL(self.authority)
         object.__setattr__(self, "authority", str(normalized.copy_with(path="", query=None, fragment=None)).rstrip("/"))
 
@@ -114,12 +118,16 @@ class ClientOptions:
         timeout = _seconds(read("Timeout", "timeout_seconds", 30), "timeout_seconds")
         language_value = read("AcceptLanguage", "accept_language", "")
         language = _language(language_value)
+        svg_card_icons = read("SvgCardIcons", "svg_card_icons", False)
+        if not isinstance(svg_card_icons, bool):
+            raise ValueError("ClientOptions.svg_card_icons must be True or False.")
         return cls(
             authority,
             signature_lifetime_seconds=lifetime,
             accept_language=language,
             signing_key_cache_seconds=cache,
             timeout_seconds=timeout,
+            svg_card_icons=svg_card_icons,
         )
 
 
