@@ -44,7 +44,7 @@ from anis_partners.observability.telemetry import (
     tracer,
     verification_failures,
 )
-from anis_partners.options import AcceptLanguage, ClientOptions
+from anis_partners.options import AcceptLanguage, CardIcons, ClientOptions
 from anis_partners.signing.content_digest import ContentDigest
 from anis_partners.signing.errors import RequestSigningError
 from anis_partners.signing.nonce import NonceFactory, RandomNonceFactory
@@ -137,8 +137,8 @@ class RequestCore:
         headers: dict[str, str] = {"Accept-Encoding": "identity", "User-Agent": USER_AGENT}
         if self.options.accept_language is not AcceptLanguage.UNSPECIFIED:
             headers["Accept-Language"] = self.options.accept_language.value
-        if self.options.svg_card_icons:
-            headers["X-Image-Set"] = "svg"
+        if self.options.card_icons is not CardIcons.UNSPECIFIED:
+            headers["X-Image-Set"] = self.options.card_icons.value
         if spec.authorization is not None:
             headers["Authorization"] = spec.authorization
         if body is not None and body:

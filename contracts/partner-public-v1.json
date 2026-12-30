@@ -5225,11 +5225,12 @@
         "name": "X-Image-Set",
         "in": "header",
         "required": false,
-        "description": "Which card icons the `logo` addresses point to. Send `svg` for the SVG icons; without it, or with any other value, they are PNG or JPEG. Presentation only: it is not signed, and it is no part of an order's idempotency. While Anis has the SVG icons switched off, `svg` still answers with the PNG or JPEG address, so read the type from the address and do not assume it.",
+        "description": "Which card icons the `logo` addresses point to. Send `svg` for the new icons as SVG, or `png` for the same icons as PNG; without it, or with any other value, they are the older PNG or JPEG images. Presentation only: it is not signed, and it is no part of an order's idempotency. While Anis has a set switched off, asking for it still answers with the older image's address, so read the type from the address and do not assume it.",
         "schema": {
           "type": "string",
           "enum": [
-            "svg"
+            "svg",
+            "png"
           ]
         }
       },

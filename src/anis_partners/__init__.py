@@ -166,7 +166,7 @@ from anis_partners.operations.groups import (
     SyncWebhookEndpointOperations,
     SyncWebhookEventOperations,
 )
-from anis_partners.options import AcceptLanguage, ClientOptions
+from anis_partners.options import AcceptLanguage, CardIcons, ClientOptions
 from anis_partners.signing import (
     AsyncP256Signer,
     AsyncRequestSigner,
@@ -229,6 +229,7 @@ __all__ = [
     "AuthorizationError",
     "BulkOrderLineRequest",
     "CardClassification",
+    "CardIcons",
     "CardSummary",
     "CatalogueCard",
     "CatalogueCardCategory",
