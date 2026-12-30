@@ -10,6 +10,7 @@
 - `DirectRechargeRecipientField.is_required` says whether a create must carry a value; an optional field may be left out or sent empty.
 - `DirectRecharge.contact_phone`, `reference_number` and `payment_failure_reason` on a full read, and `DirectRechargeSummary.price`, `commission`, `exchange_rate` and `note` on a list item. All of them are optional.
 - `AnisApiError.refused_lines` names each card that caused the refusal of a bulk order, with its own code.
+- `ClientOptions.card_icons`: ask Anis for the new card icons, as SVG or PNG: every `logo` of the catalogue, orders and owned cards is then the address of that icon. Without it nothing changes.
 
 ## [2.3.0] - 2026-11-11
 

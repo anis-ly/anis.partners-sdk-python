@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
-from anis_partners import AcceptLanguage, AnisPartnersClient, ClientOptions, OrderCompleted
+from anis_partners import AcceptLanguage, AnisPartnersClient, CardIcons, ClientOptions, OrderCompleted
 from tests.support.partner import CARD_SOLD, OPERATION, SIGNER, WALLET, order
 from tests.support.sdk_wire import SignedMockWire, WireAnswer
 
@@ -70,7 +70,9 @@ def test_client_signatures_verify_over_the_requests_actually_sent() -> None:
     wire = SignedMockWire(answer)
     http = httpx.Client(transport=wire.transport, headers={"X-Host-Context": "host-value"})
     client = AnisPartnersClient(
-        ClientOptions("https://partners.test:443", accept_language=AcceptLanguage.ENGLISH), SIGNER, http_client=http
+        ClientOptions("https://partners.test:443", accept_language=AcceptLanguage.ENGLISH, card_icons=CardIcons.PNG),
+        SIGNER,
+        http_client=http,
     )
     try:
         client.wallets.list_page("page / two")
@@ -91,6 +93,7 @@ def test_client_signatures_verify_over_the_requests_actually_sent() -> None:
     for request in requests:
         assert request.headers["X-Host-Context"] == "host-value"
         assert request.headers["Accept-Language"] == "en"
+        assert request.headers["X-Image-Set"] == "png"
         assert request.extensions["timeout"]["read"] == 30.0
         _wire_signature_verifies(request)
 

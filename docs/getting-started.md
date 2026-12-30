@@ -60,12 +60,13 @@ The enrollment client checks that the verified key thumbprint matches the public
 ## 2. Configure the client
 
 ```python
-from anis_partners import AcceptLanguage, ClientOptions
+from anis_partners import AcceptLanguage, CardIcons, ClientOptions
 
 options = ClientOptions(
     authority="https://<authority Anis gave you>",
     signature_lifetime_seconds=60,  # 1–60 seconds
     accept_language=AcceptLanguage.ARABIC,  # presentation only
+    card_icons=CardIcons.SVG,  # new card logos, SVG or PNG; leave it out for the older images
     signing_key_cache_seconds=300,
     timeout_seconds=30,
 )
